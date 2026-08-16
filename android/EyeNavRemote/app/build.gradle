@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "com.eyenav.remote"
+        minSdk 26
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+        // Enable Java 8 features
+        compileOptions {
+            sourceCompatibility JavaVersion.VERSION_1_8
+            targetCompatibility JavaVersion.VERSION_1_8
+        }
+        kotlinOptions {
+            jvmTarget = "1.8"
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.8.0"
+    implementation "androidx.core:core-ktx:1.10.1"
+    implementation "androidx.appcompat:appcompat:1.6.1"
+    implementation "com.google.android.material:material:1.9.0"
+    implementation "androidx.constraintlayout:constraintlayout:2.1.4"
+    // Socket.IO client for Java/Kotlin
+    implementation "io.socket:socket.io-client:2.0.1"
+    // Coroutines for asynchronous handling
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.0"
+    // Media session compatibility
+    implementation "androidx.media:media:1.6.0"
+}

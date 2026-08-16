@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EyeNav — Control Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="keyboard.css"/>
+</head>
+<body>
+  <!-- Top navigation bar matching reference screenshot -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <h1>EyeNav</h1>
+    </div>
+    <div class="nav-metrics">
+      <span class="status-item">Camera: <strong id="nav-camera-status" class="status-val-connected">Connected</strong></span>
+      <span class="status-item">FPS: <strong id="nav-fps">34</strong></span>
+    </div>
+    <div class="nav-actions">
+      <button id="btn-start" class="btn btn-primary">Start</button>
+      <button id="btn-stop" class="btn btn-secondary" disabled>Stop</button>
+    </div>
+  </header>
+
+  <!-- Dashboard main container -->
+  <main class="dashboard-container">
+    <div class="dashboard-main">
+      <!-- Webcam Feed Card -->
+      <section class="card video-card">
+        <div class="card-header">
+          <h2>Webcam Feed</h2>
+        </div>
+        <div class="card-body video-container">
+          <img id="webcam-stream" class="webcam-stream hidden" alt="Webcam Stream"/>
+          <video id="webcam" autoplay playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div id="video-placeholder" class="placeholder-overlay">
+            <div class="placeholder-icon">📷</div>
+            <p>Click <strong>Start</strong> to begin</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Virtual Keyboard Card -->
+      <section class="card keyboard-card">
+        <div class="card-header">
+          <h2>Virtual Keyboard</h2>
+        </div>
+        <div class="card-body">
+          <div class="input-container">
+            <textarea id="keyboard-text" placeholder="Click 'Start' to begin head-tracking and activate the keyboard." readonly></textarea>
+            <span id="typing-status" class="typing-status-tag">Status: Ready (Blink to type)</span>
+          </div>
+
+          <div id="suggestions-container" class="suggestions-container">
+            <button class="suggestion-btn" data-word="the">the</button>
+            <button class="suggestion-btn" data-word="and">and</button>
+            <button class="suggestion-btn" data-word="to">to</button>
+          </div>
+
+          <div id="keyboard-grid" class="keyboard-grid">
+            <!-- Dynamically generated keys -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Sidebar Grid -->
+    <aside class="dashboard-sidebar">
+      <!-- 1. Direction Card (3x3 Arrow Grid) -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Direction</h2>
+        </div>
+        <div class="card-body">
+          <div class="direction-grid">
+            <div class="dir-cell empty"></div>
+            <div class="dir-cell" data-dir="UP">↑</div>
+            <div class="dir-cell empty"></div>
+            <div class="dir-cell" data-dir="LEFT">←</div>
+            <div class="dir-cell active" data-dir="CENTER">•</div>
+            <div class="dir-cell" data-dir="RIGHT">→</div>
+            <div class="dir-cell empty"></div>
+            <div class="dir-cell" data-dir="DOWN">↓</div>
+            <div class="dir-cell empty"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Eye Status Card -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Eye Status</h2>
+        </div>
+        <div class="card-body">
+          <div class="eye-tiles-grid">
+            <div class="eye-tile">
+              <span id="eye-left" class="eye-tile-val">Left Eye <span class="eye-open">Open</span><div class="ear-sub ear-open">EAR: 0.241 (T: 0.20)</div></span>
+            </div>
+            <div class="eye-tile">
+              <span id="eye-right" class="eye-tile-val">Right Eye <span class="eye-open">Open</span><div class="ear-sub ear-open">EAR: 0.259 (T: 0.20)</div></span>
+            </div>
+            <div class="eye-tile">
+              <span class="eye-tile-label">Blinks</span>
+              <span id="eye-blink-count" class="eye-tile-num">31</span>
+            </div>
+            <div class="eye-tile">
+              <span class="eye-tile-label">Last Action</span>
+              <span id="eye-last-action" class="eye-tile-action">Left Click</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Mobile Controller Card -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Mobile Controller</h2>
+        </div>
+        <div class="card-body">
+          <div class="mobile-stats-list">
+            <div class="row-item"><span class="lbl">Server</span><span id="mobile-server-status" class="stat-val-green">Running</span></div>
+            <div class="row-item"><span class="lbl">IP</span><span id="mobile-ip" class="val">10.76.155.154</span></div>
+            <div class="row-item"><span class="lbl">Connected Devices</span><span id="mobile-clients" class="val">1</span></div>
+            <div class="row-item"><span class="lbl">WebSocket</span><span id="mobile-heartbeat" class="stat-val-green">Alive</span></div>
+            <div class="row-item"><span class="lbl">Latency</span><span id="mobile-latency" class="val">12 ms</span></div>
+            <div class="row-item"><span class="lbl">Packets Sent</span><span id="mobile-packets-sent" class="val">42</span></div>
+            <div class="row-item"><span class="lbl">Packets Recv</span><span id="mobile-packets-recv" class="val">48</span></div>
+            <div class="row-item"><span class="lbl">Last Command</span><span id="mobile-last-cmd" class="val">SELECT</span></div>
+          </div>
+          <div class="live-logs-section">
+            <span class="logs-title">Live Logs</span>
+            <div id="mobile-logs" class="logs-box">
+              <div class="log-line"><span class="log-time">[21:50:12]</span> <span class="log-event">CONNECTED</span> Client socket active</div>
+              <div class="log-line"><span class="log-time">[21:50:14]</span> <span class="log-event">SELECT</span> Command emitted</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Coordinates Card -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Coordinates</h2>
+        </div>
+        <div class="card-body">
+          <div class="inline-metrics">
+            <div class="metric-tile"><span class="lbl">x</span> <span id="coord-x" class="val-blue">349</span></div>
+            <div class="metric-tile"><span class="lbl">y</span> <span id="coord-y" class="val-blue">223</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Performance Card -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Performance</h2>
+        </div>
+        <div class="card-body">
+          <div class="inline-metrics">
+            <div class="metric-tile"><span class="lbl">FPS</span> <span id="stat-fps" class="val-blue">34</span></div>
+            <div class="metric-tile"><span class="lbl">Face Detected</span> <span id="stat-face" class="stat-val-green">Yes</span></div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <div id="virtual-cursor" class="virtual-cursor"></div>
+  <div id="toast" class="toast hidden"></div>
+  
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

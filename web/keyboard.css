@@ -1,0 +1,180 @@
+/* ============================================================
+   EyeNav — Virtual Keyboard Light Theme (Reference Image 2 Match)
+   ============================================================ */
+
+.keyboard-card {
+  margin-top: 0;
+}
+
+.input-container {
+  position: relative;
+  width: 100%;
+}
+
+#keyboard-text {
+  width: 100%;
+  height: 100px;
+  padding: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  resize: none;
+  outline: none;
+}
+
+#keyboard-text:focus {
+  border-color: var(--accent-blue);
+}
+
+.typing-status-tag {
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  pointer-events: none;
+  background-color: #F8FAFC;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* ---- Word Suggestions ---- */
+.suggestions-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.suggestion-btn {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 0.5rem;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggestion-btn.suggestion-hovered {
+  background-color: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: #FFFFFF;
+}
+
+/* ---- Keyboard Grid ---- */
+.keyboard-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.keyboard-row {
+  display: flex;
+  gap: 0.45rem;
+  justify-content: center;
+  width: 100%;
+}
+
+.keyboard-key {
+  flex: 1;
+  min-height: 44px;
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.keyboard-key.key-hovered {
+  background-color: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.keyboard-key:active, 
+.keyboard-key.key-pressed-anim {
+  transform: scale(0.96);
+  background-color: var(--accent-blue-hover);
+  color: #FFFFFF;
+}
+
+/* Special Key Fills Matching Image 2 */
+.keyboard-key[data-key="Space"] {
+  flex: 3.5;
+  background-color: #F8FAFC;
+}
+
+.keyboard-key[data-key="Enter"] {
+  flex: 2;
+  background-color: #F1F5F9;
+}
+
+.keyboard-key[data-key="Backspace"] {
+  flex: 1.5;
+  background-color: #FEF2F2;
+  color: #DC2626;
+  border-color: #FECACA;
+}
+
+.keyboard-key[data-key="Backspace"].key-hovered {
+  background-color: #DC2626;
+  border-color: #DC2626;
+  color: #FFFFFF;
+}
+
+.keyboard-key[data-key="Clear"] {
+  flex: 1.2;
+  background-color: #FFF7ED;
+  color: #EA580C;
+  border-color: #FFEDD5;
+}
+
+.keyboard-key[data-key="Clear"].key-hovered {
+  background-color: #EA580C;
+  border-color: #EA580C;
+  color: #FFFFFF;
+}
+
+.keyboard-key[data-key="Shift"],
+.keyboard-key[data-key="Caps"] {
+  flex: 1.2;
+  background-color: #F0FDF4;
+  color: #16A34A;
+  border-color: #BBF7D0;
+}
+
+.keyboard-key[data-key="Shift"].key-hovered,
+.keyboard-key[data-key="Caps"].key-hovered {
+  background-color: #16A34A;
+  border-color: #16A34A;
+  color: #FFFFFF;
+}
+
+.keyboard-key.shift-active,
+.keyboard-key.caps-active {
+  background-color: #BBF7D0;
+  border-color: #16A34A;
+  color: #14532D;
+}

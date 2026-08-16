@@ -1,0 +1,58 @@
+2026-08-15 21:32:53,979 [INFO] EyeNavServer: MobileControllerServer started
+2026-08-15 21:33:45,138 [INFO] EyeNavServer: MobileControllerServer started
+2026-08-15 21:46:43,912 [INFO] EyeNavServer: MobileControllerServer started
+2026-08-15 21:52:32,156 [INFO] EyeNavServer: MobileControllerServer started
+2026-08-15 21:55:54,288 [INFO] EyeNavServer: MobileControllerServer started
+2026-08-15 22:02:01,477 [INFO] EyeNavServer: MobileControllerServer started
+2026-08-15 22:07:23,526 [INFO] EyeNavServer: MobileControllerServer started
+2026-08-15 22:07:24,733 [WARNING] EyeNavServer: Attempted to send command 'VOLUME_UP' but no server loop is active (no clients connected).
+2026-08-15 22:07:39,283 [INFO] EyeNavServer: MobileControllerServer started
+2026-08-15 22:07:41,354 [WARNING] EyeNavServer: Attempted to send command 'BACK' but no server loop is active (no clients connected).
+2026-08-15 22:07:42,009 [WARNING] EyeNavServer: Attempted to send command 'BACK' but no server loop is active (no clients connected).
+2026-08-15 22:07:42,729 [WARNING] EyeNavServer: Attempted to send command 'BACK' but no server loop is active (no clients connected).
+2026-08-15 22:07:43,978 [WARNING] EyeNavServer: Attempted to send command 'BACK' but no server loop is active (no clients connected).
+2026-08-15 22:07:44,876 [WARNING] EyeNavServer: Attempted to send command 'BACK' but no server loop is active (no clients connected).
+2026-08-15 22:07:46,067 [WARNING] EyeNavServer: Attempted to send command 'BACK' but no server loop is active (no clients connected).
+2026-08-15 22:07:46,767 [WARNING] EyeNavServer: Attempted to send command 'BACK' but no server loop is active (no clients connected).
+2026-08-15 22:07:47,365 [WARNING] EyeNavServer: Attempted to send command 'SELECT' but no server loop is active (no clients connected).
+2026-08-15 22:07:47,860 [WARNING] EyeNavServer: Attempted to send command 'SELECT' but no server loop is active (no clients connected).
+2026-08-15 22:07:48,706 [WARNING] EyeNavServer: Attempted to send command 'SELECT' but no server loop is active (no clients connected).
+2026-08-15 22:07:49,309 [WARNING] EyeNavServer: Attempted to send command 'SELECT' but no server loop is active (no clients connected).
+2026-08-15 22:07:49,924 [WARNING] EyeNavServer: Attempted to send command 'BACK' but no server loop is active (no clients connected).
+2026-08-15 22:07:50,839 [WARNING] EyeNavServer: Attempted to send command 'BACK' but no server loop is active (no clients connected).
+2026-08-15 22:07:51,935 [WARNING] EyeNavServer: Attempted to send command 'BACK' but no server loop is active (no clients connected).
+2026-08-15 22:08:00,054 [WARNING] EyeNavServer: Attempted to send command 'SELECT' but no server loop is active (no clients connected).
+2026-08-15 22:08:00,768 [WARNING] EyeNavServer: Attempted to send command 'SELECT' but no server loop is active (no clients connected).
+2026-08-15 22:08:03,205 [WARNING] EyeNavServer: Attempted to send command 'SELECT' but no server loop is active (no clients connected).
+2026-08-15 22:08:03,770 [WARNING] EyeNavServer: Attempted to send command 'NEXT' but no server loop is active (no clients connected).
+2026-08-15 22:08:04,354 [WARNING] EyeNavServer: Attempted to send command 'NEXT' but no server loop is active (no clients connected).
+2026-08-15 22:08:09,253 [WARNING] EyeNavServer: Attempted to send command 'NEXT' but no server loop is active (no clients connected).
+2026-08-15 22:08:09,400 [WARNING] EyeNavServer: Attempted to send command 'NEXT' but no server loop is active (no clients connected).
+2026-08-15 22:08:09,501 [WARNING] EyeNavServer: Attempted to send command 'SELECT' but no server loop is active (no clients connected).
+2026-08-15 22:08:19,969 [WARNING] EyeNavServer: Attempted to send command 'NEXT' but no server loop is active (no clients connected).
+2026-08-15 22:08:20,311 [WARNING] EyeNavServer: Attempted to send command 'NEXT' but no server loop is active (no clients connected).
+2026-08-15 22:08:20,412 [WARNING] EyeNavServer: Attempted to send command 'SELECT' but no server loop is active (no clients connected).
+2026-08-15 22:08:20,969 [WARNING] EyeNavServer: Attempted to send command 'NEXT' but no server loop is active (no clients connected).
+2026-08-15 22:13:22,337 [INFO] EyeNavServer: MobileControllerServer started
+2026-08-15 22:20:16,375 [INFO] EyeNavServer: MobileControllerServer started
+2026-08-15 22:22:00,073 [ERROR] asyncio: Exception in callback _ProactorBasePipeTransport._call_connection_lost()
+handle: <Handle _ProactorBasePipeTransport._call_connection_lost()>
+Traceback (most recent call last):
+  File "C:\Users\sathi\AppData\Local\Programs\Python\Python314\Lib\asyncio\events.py", line 94, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sathi\AppData\Local\Programs\Python\Python314\Lib\asyncio\proactor_events.py", line 165, in _call_connection_lost
+    self._sock.shutdown(socket.SHUT_RDWR)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-08-15 22:24:04,070 [INFO] EyeNavServer: MobileControllerServer started
+2026-08-15 22:27:27,283 [ERROR] asyncio: Exception in callback _ProactorBasePipeTransport._call_connection_lost()
+handle: <Handle _ProactorBasePipeTransport._call_connection_lost()>
+Traceback (most recent call last):
+  File "C:\Users\sathi\AppData\Local\Programs\Python\Python314\Lib\asyncio\events.py", line 94, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sathi\AppData\Local\Programs\Python\Python314\Lib\asyncio\proactor_events.py", line 165, in _call_connection_lost
+    self._sock.shutdown(socket.SHUT_RDWR)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host

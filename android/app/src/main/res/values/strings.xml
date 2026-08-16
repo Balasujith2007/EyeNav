@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">EyeNav Controller</string>
+    <string name="accessibility_service_description">Enables media controls and accessibility gestures sent from EyeNav backend.</string>
+</resources>

@@ -1,0 +1,43 @@
+# backend/commands.py
+
+"""Available command actions for the EyeNav backend.
+
+These commands are sent to connected Android clients via Socket.IO.
+"""
+
+# Define the supported actions as constants for easy import elsewhere
+LEFT = "LEFT"
+RIGHT = "RIGHT"
+UP = "UP"
+DOWN = "DOWN"
+SELECT = "SELECT"
+BACK = "BACK"
+HOME = "HOME"
+PREVIOUS = "PREVIOUS"
+NEXT = "NEXT"
+PLAY = "PLAY"
+PAUSE = "PAUSE"
+PLAY_PAUSE = "PLAY_PAUSE"
+FAST_FORWARD = "FAST_FORWARD"
+REWIND = "REWIND"
+VOLUME_UP = "VOLUME_UP"
+VOLUME_DOWN = "VOLUME_DOWN"
+TV_VOLUME_UP = "TV_VOLUME_UP"
+TV_VOLUME_DOWN = "TV_VOLUME_DOWN"
+TV_MUTE = "TV_MUTE"
+OPEN_YOUTUBE = "OPEN_YOUTUBE"
+CHANNEL_UP = "CHANNEL_UP"
+CHANNEL_DOWN = "CHANNEL_DOWN"
+DPAD_UP = "DPAD_UP"
+DPAD_DOWN = "DPAD_DOWN"
+DPAD_LEFT = "DPAD_LEFT"
+DPAD_RIGHT = "DPAD_RIGHT"
+
+# Export a list of all valid actions
+VALID_ACTIONS = [
+    LEFT, RIGHT, UP, DOWN, SELECT, BACK, HOME, PREVIOUS, NEXT,
+    PLAY, PAUSE, PLAY_PAUSE, FAST_FORWARD, REWIND,
+    VOLUME_UP, VOLUME_DOWN, TV_VOLUME_UP, TV_VOLUME_DOWN, TV_MUTE,
+    OPEN_YOUTUBE, CHANNEL_UP, CHANNEL_DOWN,
+    DPAD_UP, DPAD_DOWN, DPAD_LEFT, DPAD_RIGHT
+]
