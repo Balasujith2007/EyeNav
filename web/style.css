@@ -424,3 +424,97 @@ body {
   z-index: 9999;
   box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
 }
+
+/* ---- Tracking Paused & Overlay Badges ---- */
+.tracking-paused-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(30, 41, 59, 0.85);
+  backdrop-filter: blur(4px);
+  color: #F8FAFC;
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  z-index: 15;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.calib-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  border-radius: 8px;
+}
+
+#calib-countdown {
+  background: #1E293B;
+  color: #60A5FA;
+  padding: 0.75rem 1.5rem;
+  border-radius: 24px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border: 2px solid #3B82F6;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+}
+
+.status-val-uncalibrated {
+  color: #EF4444;
+}
+
+.status-val-calibrated {
+  color: #10B981;
+}
+
+.badge {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.badge-success {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.badge-warning {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+/* ---- Controls Form ---- */
+.controls-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ctrl-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.ctrl-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent-blue);
+  cursor: pointer;
+}
+

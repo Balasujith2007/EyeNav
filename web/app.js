@@ -6,31 +6,44 @@ import { FaceLandmarker, FilesetResolver, DrawingUtils } from "https://cdn.jsdel
 import { initVirtualKeyboard, setKeyboardTrackingState } from "./virtual_keyboard.js";
 
 // ---- DOM References ----
-const webcamEl        = document.getElementById("webcam");
-const canvasEl        = document.getElementById("overlay");
-const placeholder     = document.getElementById("video-placeholder");
-const btnStart        = document.getElementById("btn-start");
-const btnStop         = document.getElementById("btn-stop");
-const coordX          = document.getElementById("coord-x");
-const coordY          = document.getElementById("coord-y");
-const statFps         = document.getElementById("stat-fps");
-const statFace        = document.getElementById("stat-face");
-const sensitivityIn   = document.getElementById("sensitivity");
-const deadzoneIn      = document.getElementById("deadzone");
-const virtualCursor   = document.getElementById("virtual-cursor");
-const toastEl         = document.getElementById("toast");
-const dirCells        = document.querySelectorAll(".dir-cell[data-dir]");
-const navCameraStatus = document.getElementById("nav-camera-status");
-const navFps          = document.getElementById("nav-fps");
+const webcamEl            = document.getElementById("webcam");
+const canvasEl            = document.getElementById("overlay");
+const placeholder         = document.getElementById("video-placeholder");
+const btnStart            = document.getElementById("btn-start");
+const btnStop             = document.getElementById("btn-stop");
+const btnCalibrate        = document.getElementById("btn-calibrate");
+const navCalibStatus      = document.getElementById("nav-calib-status");
+const trackingStatusBadge = document.getElementById("tracking-status-badge");
+const trackingPausedBadge = document.getElementById("tracking-paused-badge");
+const calibOverlay        = document.getElementById("calib-overlay");
+const calibCountdown      = document.getElementById("calib-countdown");
+
+const coordX              = document.getElementById("coord-x");
+const coordY              = document.getElementById("coord-y");
+const statFps             = document.getElementById("stat-fps");
+const statFace            = document.getElementById("stat-face");
+
+const sensitivityIn       = document.getElementById("sensitivity");
+const smoothingIn         = document.getElementById("smoothing");
+const deadzoneIn          = document.getElementById("deadzone");
+const valSensitivity      = document.getElementById("val-sensitivity");
+const valSmoothing        = document.getElementById("val-smoothing");
+const valDeadzone         = document.getElementById("val-deadzone");
+
+const virtualCursor       = document.getElementById("virtual-cursor");
+const toastEl             = document.getElementById("toast");
+const dirCells            = document.querySelectorAll(".dir-cell[data-dir]");
+const navCameraStatus     = document.getElementById("nav-camera-status");
+const navFps              = document.getElementById("nav-fps");
 
 // Eye status DOM references
-const eyeLeftVal      = document.getElementById("eye-left");
-const eyeRightVal     = document.getElementById("eye-right");
-const eyeBlinkCount   = document.getElementById("eye-blink-count");
-const eyeLastAction   = document.getElementById("eye-last-action");
+const eyeLeftVal          = document.getElementById("eye-left");
+const eyeRightVal         = document.getElementById("eye-right");
+const eyeBlinkCount       = document.getElementById("eye-blink-count");
+const eyeLastAction       = document.getElementById("eye-last-action");
 
 // Mobile Controller DOM references
-const mobileServerStatus = document.getElementById("mobile-server-status");
+const mobileServerStatus  = document.getElementById("mobile-server-status");
 const mobileIp            = document.getElementById("mobile-ip");
 const mobileClients       = document.getElementById("mobile-clients");
 const mobileLastCmd       = document.getElementById("mobile-last-cmd");
@@ -40,7 +53,7 @@ const mobileLatency       = document.getElementById("mobile-latency");
 const mobileHeartbeat     = document.getElementById("mobile-heartbeat");
 const mobileLogsContainer = document.getElementById("mobile-logs");
 
-const webcamImg      = document.getElementById("webcam-stream");
+const webcamImg           = document.getElementById("webcam-stream");
 
 let socket = null;
 let lastPingTime = 0;
@@ -110,6 +123,10 @@ function initDashboardSocket() {
             navCameraStatus.textContent = "Connected";
             navCameraStatus.className = "status-val-connected";
           }
+          if (trackingStatusBadge) {
+            trackingStatusBadge.textContent = "Running";
+            trackingStatusBadge.className = "badge badge-success";
+          }
           if (data.direction) setDirection(data.direction);
           if (coordX && data.nose_x !== undefined && data.nose_x !== null) coordX.textContent = data.nose_x;
           if (coordY && data.nose_y !== undefined && data.nose_y !== null) coordY.textContent = data.nose_y;
@@ -155,6 +172,19 @@ let running = false;
 let animFrame = null;
 let lastTime = performance.now();
 let fpsArr = [];
+
+// Cursor & Tracking Pipeline State
+let calibCenterX = 0.5;
+let calibCenterY = 0.5;
+let isCalibrated = false;
+let isCalibrating = false;
+let calibSamplesX = [];
+let calibSamplesY = [];
+
+let targetCursorX = 0.5;
+let targetCursorY = 0.5;
+let smoothedCursorX = 0.5;
+let smoothedCursorY = 0.5;
 let cursorX = 0.5;
 let cursorY = 0.5;
 
@@ -317,12 +347,65 @@ async function startCamera() {
   }
 }
 
-function stopCamera() {
-  const tracks = webcamEl.srcObject?.getTracks();
-  if (tracks) tracks.forEach(t => t.stop());
-  webcamEl.srcObject = null;
-  placeholder.classList.remove("hidden");
+["input", "change"].forEach(evt => {
+  if (sensitivityIn && valSensitivity) {
+    sensitivityIn.addEventListener(evt, () => valSensitivity.textContent = sensitivityIn.value);
+  }
+  if (smoothingIn && valSmoothing) {
+    smoothingIn.addEventListener(evt, () => valSmoothing.textContent = smoothingIn.value);
+  }
+  if (deadzoneIn && valDeadzone) {
+    deadzoneIn.addEventListener(evt, () => valDeadzone.textContent = deadzoneIn.value);
+  }
+});
+
+// ---- Calibration Handler ----
+function startCalibration() {
+  if (isCalibrating) return;
+  isCalibrating = true;
+  calibSamplesX = [];
+  calibSamplesY = [];
+  if (calibOverlay) calibOverlay.classList.remove("hidden");
+  
+  let secondsLeft = 3;
+  if (calibCountdown) calibCountdown.textContent = `Hold Neutral Position... ${secondsLeft}`;
+  
+  const interval = setInterval(() => {
+    secondsLeft--;
+    if (secondsLeft > 0) {
+      if (calibCountdown) calibCountdown.textContent = `Hold Neutral Position... ${secondsLeft}`;
+    } else {
+      clearInterval(interval);
+      if (calibSamplesX.length > 0 && calibSamplesY.length > 0) {
+        calibCenterX = calibSamplesX.reduce((a, b) => a + b, 0) / calibSamplesX.length;
+        calibCenterY = calibSamplesY.reduce((a, b) => a + b, 0) / calibSamplesY.length;
+      } else {
+        calibCenterX = 0.5;
+        calibCenterY = 0.5;
+      }
+      isCalibrated = true;
+      if (navCalibStatus) {
+        navCalibStatus.textContent = "Calibrated";
+        navCalibStatus.className = "status-val-calibrated";
+      }
+      toast("Calibration Complete ✓ Reference center set.", "success");
+      isCalibrating = false;
+      if (calibOverlay) calibOverlay.classList.add("hidden");
+    }
+  }, 1000);
 }
+
+if (btnCalibrate) {
+  btnCalibrate.addEventListener("click", startCalibration);
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "c" || e.key === "C") {
+    if (document.activeElement?.tagName !== "TEXTAREA" && document.activeElement?.tagName !== "INPUT") {
+      startCalibration();
+    }
+  }
+});
 
 // ---- Detection Loop ----
 function detectLoop() {
@@ -340,6 +423,10 @@ function detectLoop() {
   const fps = Math.round(fpsArr.reduce((a, b) => a + b, 0) / fpsArr.length);
   if (statFps) statFps.textContent = fps;
   if (navFps) navFps.textContent = fps;
+  if (trackingStatusBadge) {
+    trackingStatusBadge.textContent = "Running";
+    trackingStatusBadge.className = "badge badge-success";
+  }
 
   let results;
   try {
@@ -353,14 +440,11 @@ function detectLoop() {
   const ctx = canvasEl.getContext('2d');
   ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
 
-  const sensitivity = sensitivityIn ? Number(sensitivityIn.value) : 1;
-  const deadzone = deadzoneIn ? Number(deadzoneIn.value) : 10;
-
   if (results.faceLandmarks && results.faceLandmarks.length > 0) {
     const landmarks = results.faceLandmarks[0];
     const drawingUtils = new DrawingUtils(ctx);
     
-    // Draw face mesh
+    // Draw face mesh tesselation & face oval
     drawingUtils.drawConnectors(landmarks, FaceLandmarker.FACE_LANDMARKS_TESSELATION, { color: "rgba(108, 99, 255, 0.25)", lineWidth: 0.5 });
     drawingUtils.drawConnectors(landmarks, FaceLandmarker.FACE_LANDMARKS_FACE_OVAL, { color: "rgba(162, 155, 254, 0.6)", lineWidth: 1 });
 
@@ -403,8 +487,11 @@ function detectLoop() {
 
     // Solid green circle on nose tip
     const nose = landmarks[1];
-    const noseX = Math.round(nose.x * canvasEl.width);
-    const noseY = Math.round(nose.y * canvasEl.height);
+    const normNoseX = nose.x;
+    const normNoseY = nose.y;
+    const noseX = Math.round(normNoseX * canvasEl.width);
+    const noseY = Math.round(normNoseY * canvasEl.height);
+    
     ctx.beginPath();
     ctx.arc(noseX, noseY, 10, 0, 2 * Math.PI);
     ctx.fillStyle = "#10B981";
@@ -412,26 +499,58 @@ function detectLoop() {
     
     if (coordX) coordX.textContent = noseX;
     if (coordY) coordY.textContent = noseY;
-    
-    const cx = canvasEl.width / 2;
-    const cy = canvasEl.height / 2;
-    const dx = noseX - cx;
-    const dy = noseY - cy;
-    let direction = "CENTER";
-    if (dx < -deadzone) direction = "RIGHT";   // mirrored
-    else if (dx > deadzone) direction = "LEFT"; // mirrored
-    else if (dy < -deadzone) direction = "UP";
-    else if (dy > deadzone) direction = "DOWN";
-    setDirection(direction);
 
-    const speed = sensitivity * 0.003;
-    if (direction === "LEFT")  cursorX = Math.max(0, cursorX - speed);
-    if (direction === "RIGHT") cursorX = Math.min(1, cursorX + speed);
-    if (direction === "UP")    cursorY = Math.max(0, cursorY - speed);
-    if (direction === "DOWN")  cursorY = Math.min(1, cursorY + speed);
-    if (virtualCursor) {
-      virtualCursor.style.left = `${cursorX * 100}vw`;
-      virtualCursor.style.top  = `${cursorY * 100}vh`;
+    // Calibration sampling phase
+    if (isCalibrating) {
+      calibSamplesX.push(normNoseX);
+      calibSamplesY.push(normNoseY);
+    } else {
+      // Accuracy Pipeline:
+      // 1. Reference Center (Calibrated Center or default 0.5)
+      const refX = isCalibrated ? calibCenterX : 0.5;
+      const refY = isCalibrated ? calibCenterY : 0.5;
+
+      // 2. Normalized Offsets (Webcam is mirrored horizontally)
+      const deltaX = refX - normNoseX;  // Physical Left -> normNoseX > refX -> deltaX < 0
+      const deltaY = normNoseY - refY;  // Physical Down -> normNoseY > refY -> deltaY > 0
+
+      // 3. Dead Zone Filter
+      const deadZoneVal = deadzoneIn ? Number(deadzoneIn.value) : 0.02;
+      let effX = 0;
+      if (Math.abs(deltaX) > deadZoneVal) {
+        effX = Math.sign(deltaX) * (Math.abs(deltaX) - deadZoneVal);
+      }
+      let effY = 0;
+      if (Math.abs(deltaY) > deadZoneVal) {
+        effY = Math.sign(deltaY) * (Math.abs(deltaY) - deadZoneVal);
+      }
+
+      // 4. Direction Grid Indicator
+      let direction = "CENTER";
+      if (effX > 0) direction = "LEFT";
+      else if (effX < 0) direction = "RIGHT";
+      else if (effY < 0) direction = "UP";
+      else if (effY > 0) direction = "DOWN";
+      setDirection(direction);
+
+      // 5. Sensitivity Scaling
+      const sensitivity = sensitivityIn ? Number(sensitivityIn.value) : 2.5;
+      targetCursorX = 0.5 + effX * sensitivity;
+      targetCursorY = 0.5 + effY * sensitivity;
+
+      // 6. Exponential Smoothing Filter
+      const alpha = smoothingIn ? Number(smoothingIn.value) : 0.25;
+      smoothedCursorX = smoothedCursorX * (1 - alpha) + targetCursorX * alpha;
+      smoothedCursorY = smoothedCursorY * (1 - alpha) + targetCursorY * alpha;
+
+      // 7. Screen Boundary Clamping
+      cursorX = Math.max(0, Math.min(1, smoothedCursorX));
+      cursorY = Math.max(0, Math.min(1, smoothedCursorY));
+
+      if (virtualCursor) {
+        virtualCursor.style.left = `${cursorX * 100}vw`;
+        virtualCursor.style.top  = `${cursorY * 100}vh`;
+      }
     }
 
     if (virtualCursor) {
@@ -460,7 +579,7 @@ function detectLoop() {
     const leftEar = calculateEAR(landmarks, leftEyeIndices);
     const rightEar = calculateEAR(landmarks, rightEyeIndices);
 
-    // Left Eye Blink
+    // Left Eye Blink Detection
     if (leftEar < leftThreshold) {
       if (!leftClosed) {
         leftClosed = true;
@@ -481,7 +600,7 @@ function detectLoop() {
       }
     }
 
-    // Right Eye Blink
+    // Right Eye Blink Detection
     if (rightEar < rightThreshold) {
       if (!rightClosed) {
         rightClosed = true;
@@ -518,6 +637,7 @@ function detectLoop() {
     if (eyeLastAction) eyeLastAction.textContent = lastAction;
 
   } else {
+    // Safe Face Loss Handling: Keep last valid cursor position without random jumps
     setDirection("");
     if (coordX) coordX.textContent = "—";
     if (coordY) coordY.textContent = "—";
@@ -539,72 +659,78 @@ function detectLoop() {
 // ---- Control Handlers ----
 btnStart.addEventListener("click", async () => {
   btnStart.disabled = true;
-  try {
-    const ok = await startCamera();
-    if (!ok) {
-      btnStart.disabled = false;
-      return;
-    }
-    
-    running = true;
-    if (btnStop) btnStop.disabled = false;
-    if (navCameraStatus) {
-      navCameraStatus.textContent = "Connected";
-      navCameraStatus.className = "status-val-connected";
-    }
-    setKeyboardTrackingState(true);
-    toast("Tracking active — move your head!", "success");
+  running = true;
+  if (btnStop) btnStop.disabled = false;
 
-    if (!faceLandmarker) {
-      initFaceLandmarker().catch(err => console.warn("Model load error:", err));
-    }
-
-    detectLoop();
-  } catch (err) {
-    console.error("Start error:", err);
-    toast("Camera unavailable. Please check camera permissions or another application using the camera.", "error", 7000);
-    btnStart.disabled = false;
+  if (placeholder) placeholder.classList.add("hidden");
+  if (trackingPausedBadge) trackingPausedBadge.classList.add("hidden");
+  if (trackingStatusBadge) {
+    trackingStatusBadge.textContent = "Running";
+    trackingStatusBadge.className = "badge badge-success";
   }
+  if (navCameraStatus) {
+    navCameraStatus.textContent = "Connected";
+    navCameraStatus.className = "status-val-connected";
+  }
+
+  setKeyboardTrackingState(true);
+  toast("Tracking active — move your head!", "success");
+
+  try {
+    if (webcamEl.srcObject && webcamEl.paused) {
+      await webcamEl.play();
+    } else {
+      await startCamera();
+    }
+  } catch (err) {
+    console.warn("Camera start warning:", err);
+  }
+
+  if (!faceLandmarker) {
+    initFaceLandmarker().catch(err => console.warn("Model load error:", err));
+  }
+
+  detectLoop();
 });
 
 btnStop.addEventListener("click", () => {
   running = false;
   setKeyboardTrackingState(false);
   cancelAnimationFrame(animFrame);
-  stopCamera();
+
+  // Freeze Video Stream & Retain Last Canvas Overlay
+  if (webcamEl && webcamEl.srcObject) {
+    try { webcamEl.pause(); } catch(e) {}
+  }
+  
+  if (trackingPausedBadge) trackingPausedBadge.classList.remove("hidden");
+  if (trackingStatusBadge) {
+    trackingStatusBadge.textContent = "Paused";
+    trackingStatusBadge.className = "badge badge-warning";
+  }
+
   btnStart.disabled = false;
   btnStop.disabled = true;
+  
   if (navCameraStatus) {
-    navCameraStatus.textContent = "Off";
+    navCameraStatus.textContent = "Paused";
     navCameraStatus.className = "status-value";
   }
   if (navFps) navFps.textContent = "0";
-  setDirection("");
-  if (coordX) coordX.textContent = "—";
-  if (coordY) coordY.textContent = "—";
   if (statFps) statFps.textContent = "0";
   if (statFace) {
-    statFace.textContent = "No";
-    statFace.className = "stat-value face-no";
+    statFace.textContent = "Paused";
+    statFace.className = "stat-value";
   }
 
+  setDirection("");
   leftClosed = false;
   rightClosed = false;
-  blinkCount = 0;
-  lastAction = "None";
-  if (eyeBlinkCount) eyeBlinkCount.textContent = "0";
-  if (eyeLastAction) eyeLastAction.textContent = "—";
 
   document.querySelectorAll(".key-hovered").forEach(el => el.classList.remove("key-hovered"));
   document.querySelectorAll(".suggestion-hovered").forEach(el => el.classList.remove("suggestion-hovered"));
 
-  cursorX = 0.5;
-  cursorY = 0.5;
-  if (virtualCursor) {
-    virtualCursor.style.left = "50vw";
-    virtualCursor.style.top = "50vh";
-  }
-  toast("Tracking stopped", "info");
+  toast("Tracking paused — last face frame frozen", "info");
 });
 
 initVirtualKeyboard();

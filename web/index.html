@@ -18,11 +18,13 @@
     </div>
     <div class="nav-metrics">
       <span class="status-item">Camera: <strong id="nav-camera-status" class="status-val-connected">Connected</strong></span>
-      <span class="status-item">FPS: <strong id="nav-fps">34</strong></span>
+      <span class="status-item">Calibration: <strong id="nav-calib-status" class="status-val-uncalibrated">Not Calibrated</strong></span>
+      <span class="status-item">FPS: <strong id="nav-fps">0</strong></span>
     </div>
     <div class="nav-actions">
       <button id="btn-start" class="btn btn-primary">Start</button>
       <button id="btn-stop" class="btn btn-secondary" disabled>Stop</button>
+      <button id="btn-calibrate" class="btn btn-secondary">Calibrate</button>
     </div>
   </header>
 
@@ -33,11 +35,18 @@
       <section class="card video-card">
         <div class="card-header">
           <h2>Webcam Feed</h2>
+          <span id="tracking-status-badge" class="badge badge-success">Stopped</span>
         </div>
         <div class="card-body video-container">
           <img id="webcam-stream" class="webcam-stream hidden" alt="Webcam Stream"/>
           <video id="webcam" autoplay playsinline muted></video>
           <canvas id="overlay"></canvas>
+          <div id="tracking-paused-badge" class="tracking-paused-badge hidden">
+            <span>⏸ Tracking Paused (Last Frame Frozen)</span>
+          </div>
+          <div id="calib-overlay" class="calib-overlay hidden">
+            <span id="calib-countdown">Hold Still... 3</span>
+          </div>
           <div id="video-placeholder" class="placeholder-overlay">
             <div class="placeholder-icon">📷</div>
             <p>Click <strong>Start</strong> to begin</p>
@@ -106,11 +115,11 @@
             </div>
             <div class="eye-tile">
               <span class="eye-tile-label">Blinks</span>
-              <span id="eye-blink-count" class="eye-tile-num">31</span>
+              <span id="eye-blink-count" class="eye-tile-num">0</span>
             </div>
             <div class="eye-tile">
               <span class="eye-tile-label">Last Action</span>
-              <span id="eye-last-action" class="eye-tile-action">Left Click</span>
+              <span id="eye-last-action" class="eye-tile-action">—</span>
             </div>
           </div>
         </div>
@@ -142,28 +151,49 @@
         </div>
       </section>
 
-      <!-- 4. Coordinates Card -->
+      <!-- 4. Accuracy & Tracking Settings Card -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Tracking Controls</h2>
+        </div>
+        <div class="card-body controls-form">
+          <div class="ctrl-group">
+            <label for="sensitivity">Sensitivity (<span id="val-sensitivity">2.5</span>)</label>
+            <input type="range" id="sensitivity" min="1.0" max="6.0" step="0.1" value="2.5"/>
+          </div>
+          <div class="ctrl-group">
+            <label for="smoothing">Smoothing Factor (<span id="val-smoothing">0.25</span>)</label>
+            <input type="range" id="smoothing" min="0.05" max="0.80" step="0.05" value="0.25"/>
+          </div>
+          <div class="ctrl-group">
+            <label for="deadzone">Dead Zone (<span id="val-deadzone">0.02</span>)</label>
+            <input type="range" id="deadzone" min="0.00" max="0.10" step="0.01" value="0.02"/>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Coordinates Card -->
       <section class="card">
         <div class="card-header">
           <h2>Coordinates</h2>
         </div>
         <div class="card-body">
           <div class="inline-metrics">
-            <div class="metric-tile"><span class="lbl">x</span> <span id="coord-x" class="val-blue">349</span></div>
-            <div class="metric-tile"><span class="lbl">y</span> <span id="coord-y" class="val-blue">223</span></div>
+            <div class="metric-tile"><span class="lbl">x</span> <span id="coord-x" class="val-blue">—</span></div>
+            <div class="metric-tile"><span class="lbl">y</span> <span id="coord-y" class="val-blue">—</span></div>
           </div>
         </div>
       </section>
 
-      <!-- 5. Performance Card -->
+      <!-- 6. Performance Card -->
       <section class="card">
         <div class="card-header">
           <h2>Performance</h2>
         </div>
         <div class="card-body">
           <div class="inline-metrics">
-            <div class="metric-tile"><span class="lbl">FPS</span> <span id="stat-fps" class="val-blue">34</span></div>
-            <div class="metric-tile"><span class="lbl">Face Detected</span> <span id="stat-face" class="stat-val-green">Yes</span></div>
+            <div class="metric-tile"><span class="lbl">FPS</span> <span id="stat-fps" class="val-blue">0</span></div>
+            <div class="metric-tile"><span class="lbl">Face Detected</span> <span id="stat-face" class="stat-value face-no">No</span></div>
           </div>
         </div>
       </section>

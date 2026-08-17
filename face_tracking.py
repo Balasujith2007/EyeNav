@@ -1,8 +1,19 @@
 import cv2
 
+HAS_MEDIAPIPE = False
+mp_face_mesh = None
+
 try:
-    from mediapipe.solutions import face_mesh as mp_face_mesh
-    HAS_MEDIAPIPE = True
+    import mediapipe as mp
+    if hasattr(mp, "solutions") and hasattr(mp.solutions, "face_mesh"):
+        mp_face_mesh = mp.solutions.face_mesh
+        HAS_MEDIAPIPE = True
+    else:
+        try:
+            from mediapipe.solutions import face_mesh as mp_face_mesh  # type: ignore
+            HAS_MEDIAPIPE = True
+        except Exception:
+            HAS_MEDIAPIPE = False
 except Exception:
     HAS_MEDIAPIPE = False
 
@@ -21,6 +32,8 @@ class FaceTracker:
         self.width = frame_width
         self.height = frame_height
         self.margin = 50  # dead‑zone margin in pixels
+        self.calib_cx = frame_width // 2
+        self.calib_cy = frame_height // 2
         
         if HAS_MEDIAPIPE:
             try:
@@ -86,9 +99,14 @@ class FaceTracker:
             return 0.0
         return (d1 + d2) / (2.0 * d3)
 
+    def set_calibration(self, cx: int, cy: int):
+        """Update calibration reference center coordinates."""
+        self.calib_cx = cx
+        self.calib_cy = cy
+
     def _determine_direction(self, x: int, y: int) -> str:
-        cx = self.width // 2
-        cy = self.height // 2
+        cx = self.calib_cx
+        cy = self.calib_cy
         if x < cx - self.margin:
             return "LEFT"
         if x > cx + self.margin:
